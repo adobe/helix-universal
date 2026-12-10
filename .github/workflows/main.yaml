@@ -10,17 +10,17 @@ permissions:
   contents: write  # semantic-release-dry verifies the write permissions
   issues: read # needed by semantic-release
   pull-requests: write # needed by semantic-release
-  
+
 jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - name: Use Node.js 20.x
+      - name: Use Node.js 26.x
         uses: actions/setup-node@v7
         with:
-          node-version: '24.x'
+          node-version: '26.x'
       - run: npm ci
       - run: npm run lint
       - run: npm test
@@ -45,10 +45,10 @@ jobs:
       id-token: write # needed for npm trusted publishers with OIDC
     steps:
       - uses: actions/checkout@v7
-      - name: Use Node.js 24.x
+      - name: Use Node.js 26.x
         uses: actions/setup-node@v7
         with:
-          node-version: '24.x'
+          node-version: '26.x'
       - run: npm ci
       - run: npm run semantic-release
         env:
