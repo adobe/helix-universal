@@ -108,5 +108,6 @@ export function Nock() {
     }
     nock.cleanAll();
   };
+
   return nocker;
 }
