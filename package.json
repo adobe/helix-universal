@@ -45,7 +45,7 @@
   "devDependencies": {
     "@adobe/eslint-config-helix": "3.0.35",
     "@eslint/config-helpers": "0.7.0",
-    "@google-cloud/secret-manager": "8.0.0",
+    "@google-cloud/secret-manager": "8.1.0",
     "@google-cloud/storage": "9.0.0",
     "@semantic-release/changelog": "7.0.0",
     "@semantic-release/git": "11.0.1",
@@ -55,12 +55,12 @@
     "esmock": "3.0.0",
     "husky": "9.1.7",
     "junit-report-builder": "5.1.2",
-    "lint-staged": "17.6.2",
+    "lint-staged": "17.7.0",
     "mocha": "12.0.3",
     "mocha-multi-reporters": "1.5.2",
     "mocha-suppress-logs": "0.6.0",
-    "nock": "15.0.6",
-    "semantic-release": "26.0.1"
+    "nock": "15.0.7",
+    "semantic-release": "26.0.2"
   },
   "lint-staged": {
     "*.js": "eslint"
