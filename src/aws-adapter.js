@@ -238,7 +238,10 @@ export function createAdapter(opts = {}) {
       }
 
       if (nonHttp || response.headers.get('x-aws-raw-response') === 'true') {
-        // directly return response body
+        // Preserve encoded bytes before attempting JSON or text decoding.
+        if (response.headers.get('content-encoding')) {
+          return new Uint8Array(await response.arrayBuffer());
+        }
         if (response.headers.get('content-type') === 'application/json') {
           return await response.json();
         }
