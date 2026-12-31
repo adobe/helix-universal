@@ -12,6 +12,7 @@
 /* eslint-env mocha */
 import { Headers, Request, Response } from '@adobe/fetch';
 import assert from 'assert';
+import { gzipSync } from 'node:zlib';
 import esmock from 'esmock';
 import { createTestPlugin, proxySecretsPlugin } from './utils.js';
 
@@ -1039,6 +1040,39 @@ describe('Adapter tests for AWS', () => {
       'x-error': 'unauthorized - custom message',
       'x-invocation-id': '535f0399-9c90-4042-880e-620cfec6af55',
     });
+  });
+
+  it('returns compressed JSON bytes directly and base64 through API Gateway', async () => {
+    const body = gzipSync('{"ok":true}');
+    const { lambda } = await esmock.p('../src/aws-adapter.js', {
+      '../src/main.js': {
+        main: async () => new Response(body, {
+          headers: { 'content-type': 'application/json', 'content-encoding': 'gzip' },
+        }),
+      },
+      '../src/aws-secrets.js': proxySecretsPlugin(awsSecretsPlugin),
+    });
+    const gateway = await lambda(DEFAULT_EVENT, DEFAULT_CONTEXT);
+    assert.strictEqual(gateway.isBase64Encoded, true);
+    assert.strictEqual(gateway.body, body.toString('base64'));
+    assert.deepStrictEqual(await lambda({}, DEFAULT_CONTEXT), new Uint8Array(body));
+  });
+
+  it('preserves compressed text bytes for a forced raw response', async () => {
+    const body = gzipSync('ok');
+    const { lambda } = await esmock.p('../src/aws-adapter.js', {
+      '../src/main.js': {
+        main: async () => new Response(body, {
+          headers: {
+            'content-type': 'text/plain',
+            'content-encoding': 'gzip',
+            'x-aws-raw-response': 'true',
+          },
+        }),
+      },
+      '../src/aws-secrets.js': proxySecretsPlugin(awsSecretsPlugin),
+    });
+    assert.deepStrictEqual(await lambda(DEFAULT_EVENT, DEFAULT_CONTEXT), new Uint8Array(body));
   });
 
   it('can be forced to return the raw response', async () => {
