@@ -14,9 +14,10 @@ import { inspect } from 'util';
 /**
  * Checks if the content type is binary.
  * @param {string} type - content type
+ * @param {boolean} [normalize] - normalize response media types
  * @returns {boolean} {@code true} if content type is binary.
  */
-export function isBinaryType(type) {
+export function isBinaryType(type, normalize = false) {
   if (!type) {
     return true;
   }
@@ -25,7 +26,7 @@ export function isBinaryType(type) {
     [type] = type.split(';');
   }
   // eslint-disable-next-line no-use-before-define
-  return !textTypes.has(type);
+  return !textTypes.has(normalize ? type.trim().toLowerCase() : type);
 }
 
 /**
@@ -39,7 +40,8 @@ export function isBinary(headers) {
     return true;
   }
 
-  return isBinaryType(headers.get('content-type'));
+  // Normalize response media types without changing OpenWhisk request decoding.
+  return isBinaryType(headers.get('content-type'), true);
 }
 
 /**

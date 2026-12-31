@@ -14,7 +14,9 @@
 /* eslint-disable no-underscore-dangle */
 import assert from 'assert';
 import { Response } from '@adobe/fetch';
-import { ensureInvocationId, ensureUTF8Charset, isBinary } from '../src/utils.js';
+import {
+  ensureInvocationId, ensureUTF8Charset, isBinary, isBinaryType,
+} from '../src/utils.js';
 
 describe('Adapter Utils Tests: ensureUTF8Encoding', () => {
   it('defaults missing charset-type header to text/plain', async () => {
@@ -103,6 +105,18 @@ describe('Adapter Utils Tests: isBinary', () => {
     }
     return hdr;
   }
+
+  it('preserves the OpenWhisk request classification for parameterized types', () => {
+    assert.ok(!isBinaryType('text/plain; charset=utf-8'));
+    assert.ok(isBinaryType('Application/JSON; charset=utf-8'));
+  });
+
+  it('matches text media types regardless of case and parameter whitespace', () => {
+    assert.ok(!isBinary(headers('Application/JSON')));
+    assert.ok(!isBinary(headers('text/plain ; charset=utf-8')));
+    assert.ok(isBinary(headers('Image/PNG ; name=image.png')));
+    assert.ok(isBinary(headers('Application/JSON', 'gzip')));
+  });
 
   it('produces correct result', async () => {
     assert.ok(isBinary(headers('application/octet-stream')));
